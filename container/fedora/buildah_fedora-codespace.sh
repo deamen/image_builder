@@ -6,6 +6,8 @@ set -e
 # python3-libdnf5 is needed by the package module to use dnf5
 ANSIBLE_PACKAGES="ansible ansible-lint openssh-clients pre-commit pipx sudo python3-libdnf5"
 ANSIBLE_PIP_PACKAGES="detect-secrets molecule"
+# Codespace tools that no deamen.* playbook installs; chezmoi manages each user's dotfiles
+CODESPACE_PACKAGES="chezmoi"
 # Unpinned so each build picks up the latest collection releases
 # deamen.ansible pulls in deamen.general, deamen.gpg, deamen.podman and deamen.ai as dependencies;
 # deamen.proton installs the Proton Drive and Proton Pass CLIs
@@ -26,7 +28,7 @@ ctr=$(eval "$INIT_CONTAINER")
 
 set_container_annotations "$ctr"
 
-add_packages $ctr ${ANSIBLE_PACKAGES}
+add_packages $ctr ${ANSIBLE_PACKAGES} ${CODESPACE_PACKAGES}
 
 # Add ~/.local/bin to PATH for all users
 buildah run "$ctr" sh -c "echo 'export PATH=\$PATH:~/.local/bin' > /etc/profile.d/user_home_local_bin.sh"

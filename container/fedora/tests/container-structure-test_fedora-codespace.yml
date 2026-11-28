@@ -218,6 +218,10 @@ commandTests:
     command: 'rpm'
     args: ['-q', 'ansible', 'openssh-clients', 'git', 'sudo']
     expectedOutput: ['ansible', 'openssh-clients', 'git', 'sudo']
+  - name: 'chezmoi available to deamen'
+    command: 'sudo'
+    args: ['-u', 'deamen', 'bash', '-lc', 'chezmoi --version']
+    expectedOutput: ['chezmoi version v2']
   - name: 'dev packages installed by playbook'
     command: 'rpm'
     args: ['-q', 'gh', 'jq', 'tmux', 'vim-enhanced']
