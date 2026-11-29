@@ -36,11 +36,7 @@ fileExistenceTests:
   - name: 'deamen.proton collection installed system-wide'
     path: '/usr/share/ansible/collections/ansible_collections/deamen/proton'
     shouldExist: true
-  - name: 'clone-dotclaude deployed for MMZ-15'
-    path: '/usr/local/bin/clone-dotclaude'
-    shouldExist: true
-    permissions: '-rwxr-xr-x'
-  - name: 'no linear-cli marketplace registered at build time (the MMZ-15 clone must not find it)'
+  - name: 'no linear-cli marketplace registered at build time (upstream removed it, MMZ-15)'
     path: '/home/deamen/.claude/plugins/known_marketplaces.json'
     shouldExist: false
   - name: 'npx-based linear-cli skill installer removed by deamen.ai.install_linear_cli'

@@ -48,8 +48,8 @@ setup_user() {
 
     # Set up the full Ansible dev environment as the user (dev packages, git prompt, aliases, ~/Prj,
     # Copilot CLI, podman, Claude Code, linear-cli and its skill in ~/.claude/skills/linear-cli); system-wide tasks
-    # escalate through the passwordless sudo above. dotclaude does not track skills/linear-cli, so the skill survives
-    # the clone into ~/.claude at runtime (MMZ-15)
+    # escalate through the passwordless sudo above. The dotfiles that `chezmoi init --apply deamen` deploys at runtime
+    # do not include skills/linear-cli, so the skill survives it
     buildah run --user "${user}" --env HOME="/home/${user}" --workingdir "/home/${user}" "$ctr" \
         "${ANSIBLE_PLAYBOOK[@]}" -e install_molecule_via_pip=false \
         deamen.ansible.configure_ansible_development_env
@@ -86,10 +86,6 @@ setup_user() {
 for user in ${CONTAINER_USERS}; do
     setup_user "${user}"
 done
-
-# Deploy the script that clones deamen/dotclaude into ~/.claude at runtime (MMZ-15). It is copied in
-# rather than cloned here, because it has to exist before the dotclaude repository can be cloned
-buildah copy --chmod=0755 "$ctr" "$(dirname "$0")/files/clone_dotclaude.sh" /usr/local/bin/clone-dotclaude
 
 # Set the working directory. The default user stays root because systemd (PID 1) must run as
 # root; open shells as a user with `podman exec -u ${CONTAINER_USER} ...`
