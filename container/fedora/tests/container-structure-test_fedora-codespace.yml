@@ -129,7 +129,7 @@ fileContentTests:
     expectedContents: ['git-prompt']
   - name: 'dev aliases deployed by playbook'
     path: '/home/deamen/.bashrc.d/aliases.sh'
-    expectedContents: ['alias prj=']
+    expectedContents: ['alias prj=', 'claude\(\) \{', 'claude_oath_token.gpg']
   - name: 'gpg-agent cache TTLs are 2 hours default and 12 hours max'
     path: '/home/deamen/.gnupg/gpg-agent.conf'
     expectedContents: ['default-cache-ttl 7200', 'max-cache-ttl 43200']
@@ -153,7 +153,7 @@ fileContentTests:
     expectedContents: ['rjdeamen ALL=\(ALL\) NOPASSWD:ALL']
   - name: 'dev aliases deployed by playbook for rjdeamen'
     path: '/home/rjdeamen/.bashrc.d/aliases.sh'
-    expectedContents: ['alias prj=']
+    expectedContents: ['alias prj=', 'claude\(\) \{', 'claude_oath_token.gpg']
   - name: 'gpg-agent.conf deployed for rjdeamen'
     path: '/home/rjdeamen/.gnupg/gpg-agent.conf'
     expectedContents: ['default-cache-ttl 7200', 'max-cache-ttl 43200']
