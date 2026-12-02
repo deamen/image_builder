@@ -139,9 +139,9 @@ fileContentTests:
   - name: 'Proton Drive CLI stores credentials in a file'
     path: '/home/deamen/.bashrc.d/proton_drive_cli.sh'
     expectedContents: ['export PROTON_DRIVE_CREDENTIALS_STORE=unsafe_file']
-  - name: 'Proton Pass CLI stores its session key in a file'
+  - name: 'Proton Pass CLI stores its session key in the D-Bus Secret Service'
     path: '/home/deamen/.bashrc.d/proton_pass_cli.sh'
-    expectedContents: ['export PROTON_PASS_KEY_PROVIDER=fs']
+    expectedContents: ['export PROTON_PASS_KEY_PROVIDER=keyring']
   - name: 'keyring runtime dir created at boot for deamen by deamen.general.configure_keyring'
     path: '/etc/tmpfiles.d/keyring-deamen.conf'
     expectedContents: ['d /run/user/1000 0700 1000 1000 -']
@@ -197,7 +197,7 @@ commandTests:
   - name: 'PROTON_PASS_KEY_PROVIDER set in login shells'
     command: 'sudo'
     args: ['-u', 'deamen', 'bash', '-lc', 'printenv PROTON_PASS_KEY_PROVIDER']
-    expectedOutput: ['fs']
+    expectedOutput: ['keyring']
   - name: 'linear-cli version'
     command: 'linear'
     args: ['--version']
@@ -261,7 +261,7 @@ commandTests:
   - name: 'PROTON_PASS_KEY_PROVIDER set in login shells for rjdeamen'
     command: 'sudo'
     args: ['-u', 'rjdeamen', 'bash', '-lc', 'printenv PROTON_PASS_KEY_PROVIDER']
-    expectedOutput: ['fs']
+    expectedOutput: ['keyring']
   - name: 'rjdeamen has passwordless sudo'
     command: 'sudo'
     args: ['-u', 'rjdeamen', 'sudo', '-n', 'true']
