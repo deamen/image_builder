@@ -198,6 +198,34 @@ commandTests:
     command: 'sudo'
     args: ['-u', 'deamen', 'bash', '-lc', 'printenv PROTON_PASS_KEY_PROVIDER']
     expectedOutput: ['keyring']
+  - name: 'git-crypt installed'
+    command: 'git-crypt'
+    args: ['--version']
+    expectedOutput: ['git-crypt']
+  - name: 'Beancount tools on PATH for deamen'
+    command: 'sudo'
+    args: ['-u', 'deamen', 'bash', '-lc', 'command -v bean-check bean-format bean-query fava']
+    expectedOutput: ['/usr/local/bin/bean-check\n/usr/local/bin/bean-format\n/usr/local/bin/bean-query\n/usr/local/bin/fava']
+  - name: 'bean-check is the pinned Beancount'
+    command: 'bean-check'
+    args: ['--version']
+    expectedOutput: ['Beancount 3\.2\.3']
+  - name: 'bean-query is the pinned beanquery on the pinned Beancount'
+    command: 'bean-query'
+    args: ['--version']
+    expectedOutput: ['beanquery 0\.2\.0, beancount 3\.2\.3']
+  - name: 'fava is the pinned version'
+    command: 'fava'
+    args: ['--version']
+    expectedOutput: ['fava, version 1\.31']
+  - name: 'beangulp importable from the Beancount environment'
+    command: '/opt/uv/tools/beancount/bin/python'
+    args: ['-c', 'import beangulp']
+    exitCode: 0
+  - name: 'Beancount tools check and query a sample ledger as deamen'
+    command: 'sudo'
+    args: ['-u', 'deamen', 'bash', '-lc', 'f=$(mktemp --suffix=.beancount) && printf "2026-01-01 open Assets:Cash AUD\n2026-01-01 open Equity:Opening AUD\n2026-01-02 *\n  Assets:Cash 1.00 AUD\n  Equity:Opening\n" > "$f" && bean-check "$f" && bean-query -q "$f" "SELECT sum(position) WHERE account = \"Assets:Cash\""']
+    expectedOutput: ['1\.00 AUD']
   - name: 'linear-cli version'
     command: 'linear'
     args: ['--version']
