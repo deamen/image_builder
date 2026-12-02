@@ -201,11 +201,13 @@ commandTests:
   - name: 'git-crypt installed'
     command: 'git-crypt'
     args: ['--version']
-    expectedOutput: ['git-crypt']
+    # git-crypt prints its version to stderr
+    expectedError: ['^git-crypt ']
   - name: 'Beancount tools on PATH for deamen'
     command: 'sudo'
     args: ['-u', 'deamen', 'bash', '-lc', 'command -v bean-check bean-format bean-query fava']
-    expectedOutput: ['/usr/local/bin/bean-check\n/usr/local/bin/bean-format\n/usr/local/bin/bean-query\n/usr/local/bin/fava']
+    # /usr/local/sbin comes first in PATH on Fedora; it reaches the same files in /usr/local/bin
+    expectedOutput: ['/usr/local/s?bin/bean-check\n/usr/local/s?bin/bean-format\n/usr/local/s?bin/bean-query\n/usr/local/s?bin/fava']
   - name: 'bean-check is the pinned Beancount'
     command: 'bean-check'
     args: ['--version']
@@ -224,7 +226,8 @@ commandTests:
     exitCode: 0
   - name: 'Beancount tools check and query a sample ledger as deamen'
     command: 'sudo'
-    args: ['-u', 'deamen', 'bash', '-lc', 'f=$(mktemp --suffix=.beancount) && printf "2026-01-01 open Assets:Cash AUD\n2026-01-01 open Equity:Opening AUD\n2026-01-02 *\n  Assets:Cash 1.00 AUD\n  Equity:Opening\n" > "$f" && bean-check "$f" && bean-query -q "$f" "SELECT sum(position) WHERE account = \"Assets:Cash\""']
+    # A fixed path and no shell variables: container-structure-test expands $VAR in args before bash sees them
+    args: ['-u', 'deamen', 'bash', '-lc', 'printf "2026-01-01 open Assets:Cash AUD\n2026-01-01 open Equity:Opening AUD\n2026-01-02 *\n  Assets:Cash 1.00 AUD\n  Equity:Opening\n" > /tmp/sample.beancount && bean-check /tmp/sample.beancount && bean-query -q /tmp/sample.beancount "SELECT sum(position) WHERE account = \"Assets:Cash\""']
     expectedOutput: ['1\.00 AUD']
   - name: 'linear-cli version'
     command: 'linear'
