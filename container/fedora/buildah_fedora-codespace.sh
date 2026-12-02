@@ -10,6 +10,16 @@ ANSIBLE_PIP_PACKAGES="detect-secrets molecule"
 # deamen.ansible pulls in deamen.general, deamen.gpg, deamen.podman and deamen.ai as dependencies;
 # deamen.proton installs the Proton Drive and Proton Pass CLIs
 DEAMEN_COLLECTIONS=${DEAMEN_COLLECTIONS:-deamen.ansible deamen.proton}
+# Ledger tools: git-crypt encrypts the ledger repository, uv installs the Beancount tools
+LEDGER_PACKAGES="git-crypt uv"
+# Pinned, unlike the collections: the image is rebuilt weekly, so bump these deliberately. Fedora's
+# python3 is newer than the newest Python Beancount ships wheels for, and the image has no compiler,
+# so uv installs the tools with its own Python
+BEANCOUNT_PYTHON=3.13
+BEANCOUNT_VERSION=3.2.3
+BEANGULP_VERSION=0.2.0
+BEANQUERY_VERSION=0.2.0
+FAVA_VERSION=1.31
 
 source "$(dirname "$0")/fedora_vars.sh"
 IMAGE_TITLE=${IMAGE_TITLE:-fedora-codespace}
@@ -35,6 +45,22 @@ buildah run "$ctr" chmod 0644 /etc/profile.d/user_home_local_bin.sh
 # Install the published collections system-wide, then apply their playbooks to the container itself
 buildah run "$ctr" ansible-galaxy collection install -p /usr/share/ansible/collections ${DEAMEN_COLLECTIONS}
 ANSIBLE_PLAYBOOK=(ansible-playbook -i 'ansible-dev-container,' -c local -e ansible_python_interpreter=/usr/bin/python3)
+
+# Install the Beancount tools system-wide for every user: each tool in its own environment under
+# /opt/uv with a uv-managed Python, its commands in /usr/local/bin. beanquery and fava pin the same
+# Beancount; beangulp (importers) goes in Beancount's environment
+add_packages $ctr ${LEDGER_PACKAGES}
+UV_ENV=(--env UV_PYTHON_INSTALL_DIR=/opt/uv/python --env UV_PYTHON_BIN_DIR=/opt/uv/python-bin
+    --env UV_PYTHON_PREFERENCE=only-managed --env UV_TOOL_DIR=/opt/uv/tools
+    --env UV_TOOL_BIN_DIR=/usr/local/bin --env UV_CACHE_DIR=/tmp/uv-cache)
+buildah run "${UV_ENV[@]}" "$ctr" uv python install "${BEANCOUNT_PYTHON}"
+buildah run "${UV_ENV[@]}" "$ctr" uv tool install --python "${BEANCOUNT_PYTHON}" \
+    "beancount==${BEANCOUNT_VERSION}" --with "beangulp==${BEANGULP_VERSION}"
+buildah run "${UV_ENV[@]}" "$ctr" uv tool install --python "${BEANCOUNT_PYTHON}" \
+    "beanquery==${BEANQUERY_VERSION}" --with "beancount==${BEANCOUNT_VERSION}"
+buildah run "${UV_ENV[@]}" "$ctr" uv tool install --python "${BEANCOUNT_PYTHON}" \
+    "fava==${FAVA_VERSION}" --with "beancount==${BEANCOUNT_VERSION}"
+buildah run "$ctr" rm -rf /tmp/uv-cache
 
 # Create a user and set up their environment. Everything here is per user, so each user in
 # CONTAINER_USERS gets the same configuration
