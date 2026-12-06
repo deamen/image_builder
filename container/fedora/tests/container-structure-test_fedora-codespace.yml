@@ -136,9 +136,9 @@ fileContentTests:
   - name: 'himalaya password is read with gpg_cat.sh'
     path: '/home/deamen/.config/himalaya/config.toml'
     expectedContents: ['password.command = "/usr/local/bin/gpg_cat.sh --gpg_file /home/deamen/.config/himalaya/selfhosted.gpg"']
-  - name: 'Proton Drive CLI stores credentials in a file'
+  - name: 'Proton Drive CLI stores its session in the D-Bus Secret Service'
     path: '/home/deamen/.bashrc.d/proton_drive_cli.sh'
-    expectedContents: ['export PROTON_DRIVE_CREDENTIALS_STORE=unsafe_file']
+    expectedContents: ['export PROTON_DRIVE_CREDENTIALS_STORE=keychain']
   - name: 'Proton Pass CLI stores its session key in the D-Bus Secret Service'
     path: '/home/deamen/.bashrc.d/proton_pass_cli.sh'
     expectedContents: ['export PROTON_PASS_KEY_PROVIDER=keyring']
@@ -189,7 +189,7 @@ commandTests:
   - name: 'PROTON_DRIVE_CREDENTIALS_STORE set in login shells'
     command: 'sudo'
     args: ['-u', 'deamen', 'bash', '-lc', 'printenv PROTON_DRIVE_CREDENTIALS_STORE']
-    expectedOutput: ['unsafe_file']
+    expectedOutput: ['keychain']
   - name: 'Proton Pass CLI installed for deamen'
     command: 'sudo'
     args: ['-u', 'deamen', 'bash', '-lc', 'command -v pass-cli']
@@ -285,6 +285,10 @@ commandTests:
     command: 'sudo'
     args: ['-u', 'rjdeamen', 'bash', '-lc', 'command -v proton-drive']
     expectedOutput: ['/home/rjdeamen/.local/bin/proton-drive']
+  - name: 'PROTON_DRIVE_CREDENTIALS_STORE set in login shells for rjdeamen'
+    command: 'sudo'
+    args: ['-u', 'rjdeamen', 'bash', '-lc', 'printenv PROTON_DRIVE_CREDENTIALS_STORE']
+    expectedOutput: ['keychain']
   - name: 'Proton Pass CLI installed for rjdeamen'
     command: 'sudo'
     args: ['-u', 'rjdeamen', 'bash', '-lc', 'command -v pass-cli']
