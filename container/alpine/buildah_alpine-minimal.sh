@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-# alpine-base plus an unprivileged user that can run commands as root with doas. A base for
-# single-service images.
+# alpine-base plus an unprivileged user that can run commands as root with doas. A tool and dev
+# container, not a base for service images: it starts a shell (/bin/sh, busybox ash).
 CONTAINER_USER=${CONTAINER_USER:-deamen}
 
 source "$(dirname "$0")/alpine_vars.sh"

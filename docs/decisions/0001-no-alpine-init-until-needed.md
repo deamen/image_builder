@@ -28,8 +28,7 @@ Chosen option: "Don't add `alpine-init` until something needs it", because nothi
 
 `fedora-init` exists because three images build on it and each needs systemd as PID 1: `fedora-codespace`, `fedora-molecule` and `fedora-dst`. Nothing on the Alpine side has that need:
 
-- `alpine-minimal` is a base for single-service images, which run their one process directly.
-- The scripts that use `alpine-base` run it as a throwaway tool container.
+- `alpine-base` and `alpine-minimal` are tool and dev containers. Scripts run them for one job and remove them, or someone works in their shell. Neither starts services.
 - Every molecule scenario in `deamen/ansible_collections` targets `fedora-molecule`, and no role there manages services on Alpine.
 
 **Add it when the first consumer appears.** That is an Alpine image that runs more than one service, or molecule coverage for Alpine hosts (an `alpine-molecule` built on it). Add it in the same PR as that consumer:
@@ -69,3 +68,4 @@ It is a new design, not a port of `buildah_fedora-init.sh`. Alpine's init is Ope
 - MMZ-140: move the cifs alpine images to image_builder.
 - [#38](https://github.com/deamen/image_builder/pull/38) and [#39](https://github.com/deamen/image_builder/pull/39): the `alpine-base` and `alpine-minimal` images.
 - `docs 0006` (central decision log): drops the unused cifs alpine images, on the same reasoning.
+- `deamen/cifs` had an `alpine/Dockerfile.alpine-init` from 2022: `alpine-base` plus the `openrc` package, with no entrypoint. It did not move here. It shows the starting point, not a finished init image.
