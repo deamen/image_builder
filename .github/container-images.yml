@@ -1,8 +1,10 @@
 # Images built, tested and published by .github/workflows/container-ci.yml, with the files
 # that should rebuild each one (dorny/paths-filter filters).
 #
-# Each key must match container/fedora/buildah_<key>.sh and is published as the multi-arch
-# quay.io/deamen/<key>:latest, built from quay.io/deamen/<key>:latest-amd64 and :latest-arm64.
+# Each key must match container/<distro>/buildah_<key>.sh, where <distro> is the part of the key
+# before the first "-", and its tests are in container/<distro>/tests. Each is published as the
+# multi-arch quay.io/deamen/<key>:latest, built from quay.io/deamen/<key>:latest-amd64 and
+# :latest-arm64.
 # Scheduled and manual runs build every key listed here.
 # fedora-dst is left out: it pulls several GB of game files.
 
@@ -27,3 +29,18 @@ fedora-molecule:
   - *fedora-init
   - 'container/fedora/buildah_fedora-molecule.sh'
   - 'container/fedora/tests/container-structure-test_fedora-molecule.yml'
+
+alpine-base: &alpine-base
+  - '.github/container-images.yml'
+  - '.github/workflows/container-ci.yml'
+  - 'container/helper_scripts/buildah_multiarch.sh'
+  - 'container/alpine/tests/Makefile'
+  - 'container/alpine/alpine_vars.sh'
+  - 'container/alpine/buildah_alpine-base.sh'
+  - 'container/alpine/tests/container-structure-test_alpine-base.yml'
+
+# Built on top of alpine-base, so anything that rebuilds alpine-base rebuilds this too
+alpine-minimal:
+  - *alpine-base
+  - 'container/alpine/buildah_alpine-minimal.sh'
+  - 'container/alpine/tests/container-structure-test_alpine-minimal.yml'

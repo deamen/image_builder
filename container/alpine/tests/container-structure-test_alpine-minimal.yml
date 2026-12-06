@@ -1,0 +1,37 @@
+schemaVersion: 2.0.0
+
+metadataTest:
+  cmd:
+    - "/bin/sh"
+  user: 'deamen'
+  workdir: '/home/deamen'
+  labels:
+    - key: 'org.opencontainers.image.title'
+      value: 'alpine-minimal'
+    - key: 'org.opencontainers.image.source'
+      value: 'https://github.com/deamen/image_builder'
+
+fileExistenceTests:
+  - name: 'doas rule for deamen'
+    path: '/etc/doas.d/deamen.conf'
+    shouldExist: true
+    uid: 0
+    gid: 0
+
+fileContentTests:
+  - name: 'OS is Alpine'
+    path: '/etc/os-release'
+    expectedContents: ['ID=alpine']
+  - name: 'deamen may run commands as root'
+    path: '/etc/doas.d/deamen.conf'
+    expectedContents: ['^permit nopass deamen as root$']
+
+commandTests:
+  - name: 'runs as deamen'
+    command: 'id'
+    args: ['-un']
+    expectedOutput: ['^deamen$']
+  - name: 'doas runs commands as root'
+    command: 'doas'
+    args: ['id', '-u']
+    expectedOutput: ['^0$']

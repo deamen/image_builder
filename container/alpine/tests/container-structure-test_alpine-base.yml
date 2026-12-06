@@ -1,0 +1,40 @@
+schemaVersion: 2.0.0
+
+metadataTest:
+  cmd:
+    - "/bin/sh"
+  labels:
+    - key: 'org.opencontainers.image.title'
+      value: 'alpine-base'
+    - key: 'org.opencontainers.image.source'
+      value: 'https://github.com/deamen/image_builder'
+    - key: 'org.opencontainers.image.version'
+      value: '^3\.[0-9]+\.[0-9]+$'
+      isRegex: true
+
+fileExistenceTests:
+  - name: 'busybox'
+    path: '/bin/busybox'
+    shouldExist: true
+  - name: 'apk'
+    path: '/sbin/apk'
+    shouldExist: true
+
+fileContentTests:
+  - name: 'OS is Alpine'
+    path: '/etc/os-release'
+    expectedContents: ['ID=alpine']
+
+commandTests:
+  - name: 'apk works'
+    command: 'apk'
+    args: ['--version']
+    expectedOutput: ['apk-tools']
+  - name: 'apk signing keys installed'
+    command: 'sh'
+    args: ['-c', 'ls /etc/apk/keys/*.pub | wc -l']
+    excludedOutput: ['^0$']
+  - name: 'no apk index cache left in the image'
+    command: 'sh'
+    args: ['-c', 'find /var/cache/apk -type f 2>/dev/null | wc -l']
+    expectedOutput: ['^0$']

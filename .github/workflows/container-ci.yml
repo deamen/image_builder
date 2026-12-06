@@ -1,14 +1,15 @@
 name: Container CI
 
-# Builds container images, runs their tests (everything in container/fedora/tests whose make
-# target ends in -<image>), and publishes them to quay.io.
+# Builds container images, runs their tests (everything in container/<distro>/tests whose make
+# target ends in -<image>), and publishes them to quay.io. <distro> is the part of the image name
+# before the first "-" (fedora-init is in container/fedora, alpine-base in container/alpine).
 #
 # - pull_request: builds and tests the images the PR changes, amd64 only. Nothing is pushed.
 # - push to master: builds and tests the images the push changes for amd64 and arm64, each on a
 #   native runner, pushes them as quay.io/deamen/<image>:latest-<arch>, then combines them into
 #   the multi-arch quay.io/deamen/<image>:latest.
 # - schedule (weekly) and workflow_dispatch: the same for every image. The weekly rebuild picks
-#   up Fedora updates and the unpinned deamen collections in fedora-codespace. A manual run on a
+#   up Fedora and Alpine updates and the unpinned deamen collections in fedora-codespace. A manual run on a
 #   branch other than master builds and tests both arches but doesn't push.
 #   workflow_dispatch with a base commit only handles the images changed since it. auto-merge.yml
 #   starts that after each merge, because the push of a merge made with GITHUB_TOKEN doesn't
@@ -89,10 +90,15 @@ jobs:
           else
             arches='["amd64","arm64"]'
           fi
+          # base: the image every other image of the distro is built FROM, built first
           matrix=$(jq -cn --argjson images "$images" --argjson arches "$arches" '
-            {include: [$images[] as $image | $arches[] as $arch | {
+            {include: [$images[] as $image | $arches[] as $arch |
+              ($image | split("-")[0]) as $distro | {
               image: $image,
               arch: $arch,
+              distro: $distro,
+              base: ({fedora: "fedora-init", alpine: "alpine-base"}[$distro]
+                // error("No base image for \($image), add its distro to the jq in container-ci.yml")),
               runner: (if $arch == "arm64" then "ubuntu-24.04-arm" else "ubuntu-24.04" end)
             }]}')
           echo "Images: $images"
@@ -127,14 +133,15 @@ jobs:
             echo "${user}:100000:65536" | sudo tee -a /etc/subuid /etc/subgid
           fi
 
-      # Every other image is built FROM the local fedora-init-${ARCH} (INIT_IMAGE
-      # in fedora_vars.sh), which is never published, so always build it first
-      - name: Build fedora-init
-        run: ./container/fedora/buildah_fedora-init.sh
+      # Every other image of a distro is built FROM its local base image (fedora-init-${ARCH},
+      # INIT_IMAGE in fedora_vars.sh, or alpine-base-${ARCH}, BASE_IMAGE in alpine_vars.sh),
+      # which is never published under that name, so always build it first
+      - name: Build ${{ matrix.base }}
+        run: ./container/${{ matrix.distro }}/buildah_${{ matrix.base }}.sh
 
       - name: Build ${{ matrix.image }}
-        if: matrix.image != 'fedora-init'
-        run: ./container/fedora/buildah_${{ matrix.image }}.sh
+        if: matrix.image != matrix.base
+        run: ./container/${{ matrix.distro }}/buildah_${{ matrix.image }}.sh
 
       - name: Install container-structure-test
         env:
@@ -159,7 +166,7 @@ jobs:
         run: buildah push "$IMAGE" "docker-daemon:$IMAGE"
 
       - name: Test ${{ matrix.image }}
-        working-directory: container/fedora/tests
+        working-directory: container/${{ matrix.distro }}/tests
         run: |
           mapfile -t targets < <(make --no-print-directory list-tests | grep -- "-${{ matrix.image }}$")
           if [ "${#targets[@]}" -eq 0 ]; then
