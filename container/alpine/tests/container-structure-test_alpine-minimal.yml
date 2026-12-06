@@ -24,14 +24,14 @@ fileContentTests:
     expectedContents: ['ID=alpine']
   - name: 'deamen may run commands as root'
     path: '/etc/doas.d/deamen.conf'
-    expectedContents: ['^permit nopass deamen as root$']
+    expectedContents: ['(?m)^permit nopass deamen as root$']
 
 commandTests:
   - name: 'runs as deamen'
     command: 'id'
     args: ['-un']
-    expectedOutput: ['^deamen$']
+    expectedOutput: ['(?m)^deamen$']
   - name: 'doas runs commands as root'
     command: 'doas'
     args: ['id', '-u']
-    expectedOutput: ['^0$']
+    expectedOutput: ['(?m)^0$']
