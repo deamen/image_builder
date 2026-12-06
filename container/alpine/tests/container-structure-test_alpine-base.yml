@@ -33,8 +33,8 @@ commandTests:
   - name: 'apk signing keys installed'
     command: 'sh'
     args: ['-c', 'ls /etc/apk/keys/*.pub | wc -l']
-    excludedOutput: ['^0$']
+    excludedOutput: ['(?m)^0$']
   - name: 'no apk index cache left in the image'
     command: 'sh'
     args: ['-c', 'find /var/cache/apk -type f 2>/dev/null | wc -l']
-    expectedOutput: ['^0$']
+    expectedOutput: ['(?m)^0$']
