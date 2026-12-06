@@ -2,7 +2,7 @@ ARCH=${ARCH:-amd64}
 # alpine-base follows the newest patch release of this branch, so the weekly rebuild picks up
 # point releases. Moving to a new branch is a deliberate change here, since every image built
 # FROM quay.io/deamen/alpine-base moves with it.
-ALPINE_BRANCH=${ALPINE_BRANCH:-v3.22}
+ALPINE_BRANCH=${ALPINE_BRANCH:-v3.25}
 ALPINE_MIRROR=${ALPINE_MIRROR:-https://dl-cdn.alpinelinux.org/alpine}
 # Natanael Copa signs the Alpine release tarballs: https://alpinelinux.org/downloads/
 ALPINE_GPG_KEY_URI="https://alpinelinux.org/keys/ncopa.asc"

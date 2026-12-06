@@ -5,7 +5,7 @@ set -euo pipefail
 # (https://alpinelinux.org/downloads/). The tarball is checked against its sha256 and its GPG
 # signature, which must come from the pinned ALPINE_GPG_FINGERPRINT, before it is used.
 #
-# ALPINE_VERSION picks a release, e.g. 3.22.8. Unset, it is the newest release of ALPINE_BRANCH.
+# ALPINE_VERSION picks a release, e.g. 3.25.0. Unset, it is the newest release of ALPINE_BRANCH.
 # Needs curl, gpg and sha256sum on the host.
 
 source "$(dirname "$0")/alpine_vars.sh"
