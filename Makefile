@@ -8,9 +8,9 @@ else
 PACKER=packer.exe
 endif
 
-.PHONY: container qemu qemu.alpine container.fedora-init container.fedora-codespace container.fedora-molecule container.fedora-dst
+.PHONY: container qemu qemu.alpine container.fedora-init container.fedora-codespace container.fedora-molecule container.fedora-dst container.alpine-base container.alpine-minimal
 
-CONTAINER_TARGETS := container.fedora-init container.fedora-codespace container.fedora-molecule
+CONTAINER_TARGETS := container.fedora-init container.fedora-codespace container.fedora-molecule container.alpine-base container.alpine-minimal
 QEMU_TARGETS := qemu.alpine
 
 container:
@@ -41,3 +41,11 @@ container.fedora-molecule:
 # several GB of game files.
 container.fedora-dst: container.fedora-init
 	cd container/fedora && ./buildah_fedora-dst.sh
+
+container.alpine-base:
+	cd container/alpine && ./buildah_alpine-base.sh
+
+# alpine-minimal is built on the local alpine-base-$(ARCH) image (see BASE_IMAGE in
+# alpine_vars.sh), so build that first.
+container.alpine-minimal: container.alpine-base
+	cd container/alpine && ./buildah_alpine-minimal.sh
