@@ -6,7 +6,7 @@ Alpine Linux container images, built with buildah and published by
 | Image | What it is |
 |---|---|
 | `quay.io/deamen/alpine-base` | Built from scratch out of Alpine's "mini root filesystem" tarball, after checking its sha256 and its GPG signature against Natanael Copa's pinned key. Packages upgraded. |
-| `quay.io/deamen/alpine-minimal` | `alpine-base` plus the user `deamen`, who can run commands as root with `doas`. The default user. A base for single-service images. |
+| `quay.io/deamen/alpine-minimal` | `alpine-base` plus the user `deamen`, who can run commands as root with `doas`. The default user. A tool and dev container, not a base for service images: it starts a shell (`/bin/sh`, busybox `ash`). |
 
 ## Alpine version
 
