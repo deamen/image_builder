@@ -31,6 +31,10 @@ commandTests:
     command: 'id'
     args: ['-un']
     expectedOutput: ['(?m)^deamen$']
+  - name: 'apk index kept for a bare apk add'
+    command: 'sh'
+    args: ['-c', 'ls /var/cache/apk/APKINDEX.*.tar.gz | wc -l']
+    excludedOutput: ['(?m)^0$']
   - name: 'doas runs commands as root'
     command: 'doas'
     args: ['id', '-u']
