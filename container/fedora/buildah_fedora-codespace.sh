@@ -96,11 +96,13 @@ setup_user() {
     # The role writes /etc/tmpfiles.d/keyring.conf for one user only, so move it to a per-user file
     # before the next user's run overwrites it
     buildah run "$ctr" mv /etc/tmpfiles.d/keyring.conf "/etc/tmpfiles.d/keyring-${user}.conf"
-    # Install the Proton Drive CLI into ~/.local/bin and export PROTON_DRIVE_CREDENTIALS_STORE=unsafe_file
-    # from ~/.bashrc.d; sign in at runtime with "proton-drive auth login". keychain would work after
-    # keyring-unlock, but the keyring is reset on every container start, so unsafe_file stays the default
+    # Install the Proton Drive CLI into ~/.local/bin and export PROTON_DRIVE_CREDENTIALS_STORE=keychain from
+    # ~/.bashrc.d, so its session lives in the gnome-keyring Secret Service set up above (through libsecret), not in
+    # a plaintext auth-session.json. Sign in at runtime with keyring-unlock, then "proton-drive auth login". The
+    # keyring is reset on every container start, so both are needed again after a restart
     buildah run --user "${user}" --env HOME="/home/${user}" --workingdir "/home/${user}" "$ctr" \
-        ansible-playbook -e ansible_python_interpreter=/usr/bin/python3 deamen.proton.install_proton_drive_cli
+        ansible-playbook -e ansible_python_interpreter=/usr/bin/python3 -e proton_drive_cli_credentials_store=keychain \
+        deamen.proton.install_proton_drive_cli
     # Install the Proton Pass CLI into ~/.local/bin and export PROTON_PASS_KEY_PROVIDER=keyring from ~/.bashrc.d,
     # so its session key lives in the gnome-keyring Secret Service set up above, not in a plaintext local.key.
     # Sign in at runtime with keyring-unlock, then "pass-cli login". The keyring is reset on every container
