@@ -27,7 +27,9 @@ set_container_annotations() {
 update_and_upgrade_packages() {
     echo "Updating and upgrading packages in container $1..."
     local ctr="$1"
-    # --no-cache reads the indexes without keeping them in /var/cache/apk
+    # Keep the index in /var/cache/apk, as the cifs images did: images and scripts built on these
+    # run a bare `apk add`, which needs it (deamen/dtb-builder does)
+    buildah run "$ctr" apk update
     buildah run "$ctr" apk upgrade --no-cache
 }
 
