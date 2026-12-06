@@ -10,12 +10,12 @@ Alpine Linux container images, built with buildah and published by
 
 ## Alpine version
 
-`alpine-base` follows the newest release of `ALPINE_BRANCH` in `alpine_vars.sh` (`v3.22`), so
+`alpine-base` follows the newest release of `ALPINE_BRANCH` in `alpine_vars.sh` (`v3.25`), so
 the weekly CI run picks up point releases. Moving to a new branch is a change to that line, and
 every image built from `alpine-base` moves with it. To build a given release:
 
 ```sh
-ALPINE_VERSION=3.22.8 ./buildah_alpine-base.sh
+ALPINE_VERSION=3.25.0 ./buildah_alpine-base.sh
 ```
 
 ## Building locally
