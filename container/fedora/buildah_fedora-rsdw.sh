@@ -76,7 +76,18 @@ login anonymous
 app_update ${RSDW_APP_ID}
 quit
 EOF"
-run_as_rsdw "$STEAMCMD_PATH" +runscript ${RSDW_BASE_DIR}/install_rsdw.steamcmd
+# The first app_update after SteamCMD has updated itself fails with "Failed to
+# install app '4019830' (Missing configuration)", a second attempt works
+for attempt in 1 2 3; do
+    if run_as_rsdw "$STEAMCMD_PATH" +runscript ${RSDW_BASE_DIR}/install_rsdw.steamcmd; then
+        break
+    fi
+    if [ "$attempt" -eq 3 ]; then
+        echo "Error: SteamCMD failed to install app ${RSDW_APP_ID} after ${attempt} attempts" >&2
+        exit 1
+    fi
+    echo "SteamCMD install attempt ${attempt} failed, retrying..."
+done
 
 # The server creates Saved on first start, so it isn't in the depot and
 # SteamCMD updates leave the symlink alone

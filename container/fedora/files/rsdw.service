@@ -37,6 +37,8 @@ ExecStart=/opt/jagex/rsdw/RSDragonwilds/Binaries/Linux/RSDragonwildsServer-Linux
 # Give the server time to save the world on SIGTERM. Only takes effect if the
 # container's own stop timeout is longer (podman stop --time, default 10s)
 TimeoutStopSec=60
+# Unreal exits with 128+SIGTERM after a clean shutdown, which is not a failure
+SuccessExitStatus=143
 Restart=on-failure
 RestartSec=10
 

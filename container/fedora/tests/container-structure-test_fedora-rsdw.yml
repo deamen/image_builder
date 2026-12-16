@@ -16,7 +16,8 @@ metadataTest:
       value: '/opt/jagex/rsdw'
     - key: 'RSDW_DATA_DIR'
       value: '/opt/jagex/rsdw_data'
-  exposedPorts: ['7777/udp', '8888/udp']
+  # container-structure-test compares port numbers only, "7777/udp" never matches
+  exposedPorts: ['7777', '8888']
   volumes: ['/opt/jagex/rsdw_data']
 
 fileExistenceTests:
