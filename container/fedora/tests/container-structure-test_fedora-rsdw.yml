@@ -53,19 +53,19 @@ commandTests:
   - name: 'Saved is a symlink into the persistent volume'
     command: 'readlink'
     args: ['/opt/jagex/rsdw/RSDragonwilds/Saved']
-    expectedOutput: ['^/opt/jagex/rsdw_data$']
+    expectedOutput: ['(?m)^/opt/jagex/rsdw_data$']
   - name: 'server unit enabled'
     command: 'systemctl'
     args: ['is-enabled', 'rsdw.service']
-    expectedOutput: ['enabled']
+    expectedOutput: ['(?m)^enabled$']
   - name: 'rsdw user has the fixed UID'
     command: 'id'
     args: ['-u', 'rsdw']
-    expectedOutput: ['^1000$']
+    expectedOutput: ['(?m)^1000$']
   - name: 'install and steamcmd owned by rsdw, so updates can write them'
     command: 'stat'
     args: ['-c', '%U', '/opt/jagex/rsdw', '/opt/jagex/steamcmd', '/opt/jagex/rsdw_data']
-    expectedOutput: ['^rsdw\nrsdw\nrsdw$']
+    expectedOutput: ['(?m)^rsdw\nrsdw\nrsdw$']
   - name: '32-bit glibc for steamcmd installed'
     command: 'rpm'
     args: ['-q', 'glibc.i686']

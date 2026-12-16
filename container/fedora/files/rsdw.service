@@ -2,6 +2,12 @@
 Description=RuneScape: Dragonwilds dedicated server
 After=network-online.target
 Wants=network-online.target
+# Restart=on-failure also restarts when an ExecStartPre fails, and RestartSec=10
+# never trips the default limit (5 starts in 10s), so without this a missing
+# OwnerId would retry forever. Gives up after 3 failed starts in 10 minutes,
+# until the next `systemctl start` or `systemctl reset-failed`.
+StartLimitIntervalSec=10min
+StartLimitBurst=3
 
 [Service]
 Type=simple
@@ -28,7 +34,8 @@ ExecStart=/opt/jagex/rsdw/RSDragonwilds/Binaries/Linux/RSDragonwildsServer-Linux
     -Port=${RSDW_PORT} \
     -BeaconPort=${RSDW_BEACON_PORT} \
     -log
-# Give the server time to save the world on SIGTERM
+# Give the server time to save the world on SIGTERM. Only takes effect if the
+# container's own stop timeout is longer (podman stop --time, default 10s)
 TimeoutStopSec=60
 Restart=on-failure
 RestartSec=10
