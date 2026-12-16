@@ -1,0 +1,37 @@
+[Unit]
+Description=RuneScape: Dragonwilds dedicated server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# The Unreal server refuses to run as root
+User=rsdw
+Group=rsdw
+Environment="HOME=/home/rsdw"
+Environment="STEAMCMD_PATH=/opt/jagex/steamcmd/steamcmd.sh"
+Environment="RSDW_INSTALL_DIR=/opt/jagex/rsdw"
+Environment="RSDW_DATA_DIR=/opt/jagex/rsdw_data"
+Environment="RSDW_PORT=7777"
+Environment="RSDW_BEACON_PORT=8888"
+WorkingDirectory=/opt/jagex/rsdw
+# A SteamCMD update in ExecStartPre can easily exceed the default 90s start
+# timeout, after which systemd would kill it and fail the unit
+TimeoutStartSec=30min
+# "+": runs as root, to own the volume and seed the config. No "-": a missing
+# owner ID must stop the unit rather than start a server that can't run
+ExecStartPre=+/usr/local/bin/prepare_rsdw_server.sh
+# "-": a failed update still starts the installed version
+ExecStartPre=-/usr/local/bin/update_rsdw_server.sh
+ExecStart=/opt/jagex/rsdw/RSDragonwilds/Binaries/Linux/RSDragonwildsServer-Linux-Shipping \
+    RSDragonwilds \
+    -Port=${RSDW_PORT} \
+    -BeaconPort=${RSDW_BEACON_PORT} \
+    -log
+# Give the server time to save the world on SIGTERM
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

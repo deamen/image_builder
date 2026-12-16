@@ -8,7 +8,7 @@ else
 PACKER=packer.exe
 endif
 
-.PHONY: container qemu qemu.alpine container.fedora-init container.fedora-codespace container.fedora-molecule container.fedora-dst container.alpine-base container.alpine-minimal
+.PHONY: container qemu qemu.alpine container.fedora-init container.fedora-codespace container.fedora-molecule container.fedora-dst container.fedora-rsdw container.alpine-base container.alpine-minimal
 
 CONTAINER_TARGETS := container.fedora-init container.fedora-codespace container.fedora-molecule container.alpine-base container.alpine-minimal
 QEMU_TARGETS := qemu.alpine
@@ -41,6 +41,12 @@ container.fedora-molecule:
 # several GB of game files.
 container.fedora-dst: container.fedora-init
 	cd container/fedora && ./buildah_fedora-dst.sh
+
+# fedora-rsdw (RuneScape: Dragonwilds dedicated server) is built on fedora-init
+# like fedora-dst, and left out of CONTAINER_TARGETS for the same reason: it
+# pulls several GB of game files.
+container.fedora-rsdw: container.fedora-init
+	cd container/fedora && ./buildah_fedora-rsdw.sh
 
 container.alpine-base:
 	cd container/alpine && ./buildah_alpine-base.sh

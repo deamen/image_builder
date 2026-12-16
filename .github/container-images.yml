@@ -6,7 +6,7 @@
 # multi-arch quay.io/deamen/<key>:latest, built from quay.io/deamen/<key>:latest-amd64 and
 # :latest-arm64.
 # Scheduled and manual runs build every key listed here.
-# fedora-dst is left out: it pulls several GB of game files.
+# fedora-dst and fedora-rsdw are left out: they pull several GB of game files.
 
 fedora-init: &fedora-init
   - '.github/container-images.yml'
