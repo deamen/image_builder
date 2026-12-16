@@ -40,6 +40,7 @@ make container-structure-test-fedora-init IMAGE=quay.io/deamen/fedora-init-amd64
 make container-structure-test-fedora-codespace IMAGE=quay.io/deamen/fedora-codespace-amd64:latest
 make container-structure-test-fedora-molecule IMAGE=quay.io/deamen/fedora-molecule-amd64:latest
 make container-structure-test-fedora-dst IMAGE=quay.io/deamen/fedora-dst-amd64:latest
+make container-structure-test-fedora-rsdw IMAGE=quay.io/deamen/fedora-rsdw-amd64:latest
 ```
 
 If you add a new Python test file such as:

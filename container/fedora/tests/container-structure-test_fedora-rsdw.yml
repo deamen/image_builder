@@ -1,0 +1,81 @@
+schemaVersion: 2.0.0
+
+metadataTest:
+  # Inherited from fedora-init, the server runs as a systemd unit
+  entrypoint:
+    - "/sbin/init"
+  labels:
+    - key: 'org.opencontainers.image.title'
+      value: 'fedora-rsdw'
+    - key: 'org.opencontainers.image.source'
+      value: 'https://github.com/deamen/image_builder'
+    # Installed Steam build, read by update_fedora-rsdw.sh
+    - key: 'rsdw.steam.buildid'
+      value: '^[0-9]+$'
+      isRegex: true
+  envVars:
+    - key: 'STEAMCMD_PATH'
+      value: '/opt/jagex/steamcmd/steamcmd.sh'
+    - key: 'RSDW_INSTALL_DIR'
+      value: '/opt/jagex/rsdw'
+    - key: 'RSDW_DATA_DIR'
+      value: '/opt/jagex/rsdw_data'
+  # container-structure-test compares port numbers only, "7777/udp" never matches
+  exposedPorts: ['7777', '8888']
+  volumes: ['/opt/jagex/rsdw_data']
+
+fileExistenceTests:
+  - name: 'steamcmd'
+    path: '/opt/jagex/steamcmd/steamcmd.sh'
+    shouldExist: true
+  - name: 'server binary'
+    path: '/opt/jagex/rsdw/RSDragonwilds/Binaries/Linux/RSDragonwildsServer-Linux-Shipping'
+    shouldExist: true
+  - name: 'update steamcmd script'
+    path: '/opt/jagex/update_rsdw.steamcmd'
+    shouldExist: true
+  - name: 'config template'
+    path: '/opt/jagex/DedicatedServer.ini.template'
+    shouldExist: true
+  - name: 'prepare script'
+    path: '/usr/local/bin/prepare_rsdw_server.sh'
+    shouldExist: true
+    permissions: '-rwxr-xr-x'
+  - name: 'update script'
+    path: '/usr/local/bin/update_rsdw_server.sh'
+    shouldExist: true
+    permissions: '-rwxr-xr-x'
+
+fileContentTests:
+  - name: 'unit runs the server as rsdw and allows a long update before start'
+    path: '/etc/systemd/system/rsdw.service'
+    expectedContents: ['User=rsdw', 'TimeoutStartSec=', 'ExecStartPre=\+/usr/local/bin/prepare_rsdw_server.sh', 'ExecStartPre=-/usr/local/bin/update_rsdw_server.sh']
+  - name: 'config template has the owner ID key'
+    path: '/opt/jagex/DedicatedServer.ini.template'
+    expectedContents: ['(?m)^\[/Script/Dominion\.DedicatedServerSettings\]$', '(?m)^OwnerId=$']
+
+commandTests:
+  - name: 'Saved is a symlink into the persistent volume'
+    command: 'readlink'
+    args: ['/opt/jagex/rsdw/RSDragonwilds/Saved']
+    expectedOutput: ['(?m)^/opt/jagex/rsdw_data$']
+  - name: 'server unit enabled'
+    command: 'systemctl'
+    args: ['is-enabled', 'rsdw.service']
+    expectedOutput: ['(?m)^enabled$']
+  - name: 'rsdw user has the fixed UID'
+    command: 'id'
+    args: ['-u', 'rsdw']
+    expectedOutput: ['(?m)^1000$']
+  - name: 'install and steamcmd owned by rsdw, so updates can write them'
+    command: 'stat'
+    args: ['-c', '%U', '/opt/jagex/rsdw', '/opt/jagex/steamcmd', '/opt/jagex/rsdw_data']
+    expectedOutput: ['(?m)^rsdw\nrsdw\nrsdw$']
+  - name: '32-bit glibc for steamcmd installed'
+    command: 'rpm'
+    args: ['-q', 'glibc.i686']
+    expectedOutput: ['glibc-.*\.i686']
+  - name: 'server shared libraries resolve'
+    command: 'ldd'
+    args: ['/opt/jagex/rsdw/RSDragonwilds/Binaries/Linux/RSDragonwildsServer-Linux-Shipping']
+    excludedOutput: ['not found']
