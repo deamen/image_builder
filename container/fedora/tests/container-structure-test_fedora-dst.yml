@@ -22,7 +22,9 @@ metadataTest:
       value: '/opt/klei/dst_user_data/mods/ugc'
     - key: 'DST_MODS_DEFAULT_PATH'
       value: '/opt/klei/dst_mods_default'
-  exposedPorts: ['10998-10999/udp', '27017-27018/udp']
+  # container-structure-test drops the protocol, so "10998-10999/udp" never matches.
+  # buildah keeps each range as one entry, so list the ranges, not single ports
+  exposedPorts: ['10998-10999', '27017-27018']
   volumes: ['/opt/klei/dst_user_data']
 
 fileExistenceTests:
