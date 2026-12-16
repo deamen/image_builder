@@ -9,6 +9,10 @@ metadataTest:
       value: 'fedora-rsdw'
     - key: 'org.opencontainers.image.source'
       value: 'https://github.com/deamen/image_builder'
+    # Installed Steam build, read by update_fedora-rsdw.sh
+    - key: 'rsdw.steam.buildid'
+      value: '^[0-9]+$'
+      isRegex: true
   envVars:
     - key: 'STEAMCMD_PATH'
       value: '/opt/jagex/steamcmd/steamcmd.sh'

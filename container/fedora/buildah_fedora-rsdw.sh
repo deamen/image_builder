@@ -93,6 +93,16 @@ done
 # SteamCMD updates leave the symlink alone
 run_as_rsdw ln -s ${RSDW_DATA_DIR} ${RSDW_INSTALL_DIR}/RSDragonwilds/Saved
 
+# Label the image with the installed Steam build, update_fedora-rsdw.sh compares
+# it with the public branch's build to decide whether to rebuild
+RSDW_BUILD_ID=$(buildah run $ctr sed -n 's/^[[:space:]]*"buildid"[[:space:]]*"\([0-9]*\)".*/\1/p' \
+    ${RSDW_INSTALL_DIR}/steamapps/appmanifest_${RSDW_APP_ID}.acf)
+if [ -z "$RSDW_BUILD_ID" ]; then
+    echo "Error: no buildid in appmanifest_${RSDW_APP_ID}.acf" >&2
+    exit 1
+fi
+buildah config --label rsdw.steam.buildid=${RSDW_BUILD_ID} $ctr
+
 # Keep SteamCMD's download cache out of the image
 buildah run $ctr rm -rf ${RSDW_INSTALL_DIR}/steamapps/downloading ${RSDW_INSTALL_DIR}/steamapps/temp
 
